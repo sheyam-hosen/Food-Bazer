@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { FcGoogle } from "react-icons/fc";
 import { signIn } from "@/lib/auth-client";
 
 export default function SignInPage() {
@@ -38,6 +39,27 @@ export default function SignInPage() {
       console.error("Login Error:", err);
       setError("লগইন করা যায়নি। আবার চেষ্টা করুন।");
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setError("");
+    setLoading(true);
+
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        setError(error.message || "Google Sign In ব্যর্থ হয়েছে");
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error("Google Login Error:", err);
+      setError("Google দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।");
       setLoading(false);
     }
   };
@@ -121,6 +143,22 @@ export default function SignInPage() {
               {loading ? "লগইন হচ্ছে..." : "লগইন করুন →"}
             </button>
           </form>
+
+          <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
+            <span className="h-px flex-1 bg-gray-200" />
+            অথবা
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+          >
+            <FcGoogle size={20} />
+            Google দিয়ে চালিয়ে যান
+          </button>
 
           <div className="mt-6 border-t border-gray-100 pt-5 text-center">
             <p className="text-sm text-gray-500">
