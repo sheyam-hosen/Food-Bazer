@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -34,13 +35,19 @@ export default function SignUpPage() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (loading) return;
+    if (loading || googleLoading) return;
 
     const formData = new FormData(e.currentTarget);
-    const name = String(formData.get("name")).trim();
-    const email = String(formData.get("email"));
-    const password = String(formData.get("password"));
-    const confirm = String(formData.get("confirm"));
+
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    const confirm = String(formData.get("confirm") ?? "");
+
+    if (!name || !email || !password || !confirm) {
+      toast.error("সব তথ্য পূরণ করুন");
+      return;
+    }
 
     if (password !== confirm) {
       toast.error("দুটি পাসওয়ার্ড মিলছে না");
@@ -50,7 +57,12 @@ export default function SignUpPage() {
     try {
       setLoading(true);
 
-      const { error } = await signUp.email({ name, email, password });
+      const { error } = await signUp.email({
+        name,
+        email,
+        password,
+        callbackURL: "/profile",
+      });
 
       if (error) {
         toast.error(error.message || "অ্যাকাউন্ট তৈরি করা যায়নি");
@@ -58,7 +70,8 @@ export default function SignUpPage() {
       }
 
       toast.success("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!");
-      router.push("/");
+
+      router.push("/profile");
       router.refresh();
     } catch (error) {
       console.error("Signup Error:", error);
@@ -70,14 +83,15 @@ export default function SignUpPage() {
 
   // Google Signup
   const handleGoogleSignIn = async () => {
-    if (googleLoading) return;
+    if (googleLoading || loading) return;
 
     try {
       setGoogleLoading(true);
 
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/profile",
+        errorCallbackURL: "/signup",
       });
 
       if (error) {
@@ -108,7 +122,10 @@ export default function SignUpPage() {
         >
           <TextField isRequired name="name">
             <Label>নাম</Label>
-            <Input placeholder="যেমন: রহিম উদ্দিন" className={inputClass} />
+            <Input
+              placeholder="যেমন: রহিম উদ্দিন"
+              className={inputClass}
+            />
             <FieldError />
           </TextField>
 
@@ -123,7 +140,10 @@ export default function SignUpPage() {
             }
           >
             <Label>ইমেইল</Label>
-            <Input placeholder="you@example.com" className={inputClass} />
+            <Input
+              placeholder="you@example.com"
+              className={inputClass}
+            />
             <FieldError />
           </TextField>
 
@@ -133,17 +153,30 @@ export default function SignUpPage() {
             type="password"
             minLength={8}
             validate={(value) =>
-              value.length < 8 ? "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে" : null
+              value.length < 8
+                ? "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে"
+                : null
             }
           >
             <Label>পাসওয়ার্ড</Label>
-            <Input placeholder="কমপক্ষে ৮ অক্ষর" className={inputClass} />
+            <Input
+              placeholder="কমপক্ষে ৮ অক্ষর"
+              className={inputClass}
+            />
             <FieldError />
           </TextField>
 
-          <TextField isRequired name="confirm" type="password" minLength={8}>
+          <TextField
+            isRequired
+            name="confirm"
+            type="password"
+            minLength={8}
+          >
             <Label>পাসওয়ার্ড নিশ্চিত করুন</Label>
-            <Input placeholder="আবার লিখুন" className={inputClass} />
+            <Input
+              placeholder="আবার লিখুন"
+              className={inputClass}
+            />
             <FieldError />
           </TextField>
 
@@ -153,7 +186,9 @@ export default function SignUpPage() {
             className="w-full rounded-lg bg-green-700 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-green-800"
           >
             <Check />
-            {loading ? "অ্যাকাউন্ট তৈরি হচ্ছে..." : "অ্যাকাউন্ট তৈরি করুন"}
+            {loading
+              ? "অ্যাকাউন্ট তৈরি হচ্ছে..."
+              : "অ্যাকাউন্ট তৈরি করুন"}
           </Button>
 
           <div className="flex items-center gap-3 text-xs text-gray-400">

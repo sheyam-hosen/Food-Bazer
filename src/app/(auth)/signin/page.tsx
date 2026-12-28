@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -43,6 +44,7 @@ export default function SignInPage() {
     }
   };
 
+  // Google Login
   const handleGoogle = async () => {
     setError("");
     setLoading(true);
@@ -50,7 +52,8 @@ export default function SignInPage() {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/profile",
+        errorCallbackURL: "/signin",
       });
 
       if (error) {
@@ -74,9 +77,11 @@ export default function SignInPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-green-700 text-3xl text-white shadow-lg">
             🛒
           </div>
+
           <h1 className="mt-5 text-3xl font-extrabold text-green-900">
             আবার স্বাগতম
           </h1>
+
           <p className="mt-2 text-sm text-gray-500">
             আপনার অ্যাকাউন্টে লগইন করে বাজারদর দেখুন।
           </p>
@@ -89,9 +94,13 @@ export default function SignInPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-semibold text-gray-700"
+              >
                 ইমেইল <span className="text-red-500">*</span>
               </label>
+
               <input
                 id="email"
                 type="email"
@@ -105,9 +114,13 @@ export default function SignInPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700">
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm font-semibold text-gray-700"
+              >
                 পাসওয়ার্ড <span className="text-red-500">*</span>
               </label>
+
               <div className="relative">
                 <input
                   id="password"
@@ -119,6 +132,7 @@ export default function SignInPage() {
                   required
                   className={`${inputClass} pr-16`}
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -163,7 +177,10 @@ export default function SignInPage() {
           <div className="mt-6 border-t border-gray-100 pt-5 text-center">
             <p className="text-sm text-gray-500">
               এখনো অ্যাকাউন্ট নেই?
-              <Link href="/signup" className="ml-1 font-bold text-green-700 hover:text-green-900">
+              <Link
+                href="/signup"
+                className="ml-1 font-bold text-green-700 hover:text-green-900"
+              >
                 রেজিস্টার করুন
               </Link>
             </p>

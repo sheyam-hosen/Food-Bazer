@@ -12,7 +12,7 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   trustedOrigins: [
     "http://localhost:3000",
-    "https://food-bazer-*-mdsiam8990100-4383.vercel.app",
+    // "https://food-bazer-*-mdsiam8990100-4383.vercel.app",
   ],
   database: mongodbAdapter(db, {
     client,
