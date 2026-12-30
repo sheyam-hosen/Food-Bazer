@@ -14,8 +14,10 @@ export default function SignInPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Email and Password Login
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -30,7 +32,9 @@ export default function SignInPage() {
       });
 
       if (result.error) {
-        setError(result.error.message || "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।");
+        setError(
+          result.error.message || "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।"
+        );
         return;
       }
 
@@ -44,10 +48,10 @@ export default function SignInPage() {
     }
   };
 
-  // Google Login
+  // Google Login with Better Auth
   const handleGoogle = async () => {
     setError("");
-    setLoading(true);
+    setGoogleLoading(true);
 
     try {
       const { error } = await signIn.social({
@@ -57,13 +61,17 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setError(error.message || "Google Sign In ব্যর্থ হয়েছে");
-        setLoading(false);
+        setError(
+          error.message || "Google Sign In ব্যর্থ হয়েছে।"
+        );
       }
     } catch (err) {
       console.error("Google Login Error:", err);
-      setError("Google দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।");
-      setLoading(false);
+      setError(
+        "Google দিয়ে লগইন করা যায়নি। আবার চেষ্টা করুন।"
+      );
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -73,6 +81,8 @@ export default function SignInPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f1f6f1] px-4 py-10">
       <div className="w-full max-w-md">
+
+        {/* Header */}
         <div className="mb-7 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-green-700 text-3xl text-white shadow-lg">
             🛒
@@ -87,12 +97,16 @@ export default function SignInPage() {
           </p>
         </div>
 
+        {/* Sign In Form */}
         <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
+
           <h2 className="mb-6 text-xl font-extrabold text-gray-800">
             সাইন ইন করুন
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Email */}
             <div>
               <label
                 htmlFor="email"
@@ -113,6 +127,7 @@ export default function SignInPage() {
               />
             </div>
 
+            {/* Password */}
             <div>
               <label
                 htmlFor="password"
@@ -143,40 +158,49 @@ export default function SignInPage() {
               </div>
             </div>
 
+            {/* Error Message */}
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
                 {error}
               </div>
             )}
 
+            {/* Login Button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               className="w-full rounded-xl bg-green-700 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "লগইন হচ্ছে..." : "লগইন করুন →"}
             </button>
           </form>
 
+          {/* OR Divider */}
           <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
             <span className="h-px flex-1 bg-gray-200" />
             অথবা
             <span className="h-px flex-1 bg-gray-200" />
           </div>
 
+          {/* Google Login Button */}
           <button
             type="button"
             onClick={handleGoogle}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+            disabled={loading || googleLoading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <FcGoogle size={20} />
-            Google দিয়ে চালিয়ে যান
+
+            {googleLoading
+              ? "Google দিয়ে লগইন হচ্ছে..."
+              : "Google দিয়ে চালিয়ে যান"}
           </button>
 
+          {/* Sign Up Link */}
           <div className="mt-6 border-t border-gray-100 pt-5 text-center">
             <p className="text-sm text-gray-500">
               এখনো অ্যাকাউন্ট নেই?
+
               <Link
                 href="/signup"
                 className="ml-1 font-bold text-green-700 hover:text-green-900"
@@ -187,9 +211,11 @@ export default function SignInPage() {
           </div>
         </div>
 
+        {/* Footer */}
         <p className="mt-6 text-center text-xs text-gray-400">
           © {new Date().getFullYear()} বাজার দর। সর্বস্বত্ব সংরক্ষিত।
         </p>
+
       </div>
     </main>
   );
