@@ -61,7 +61,7 @@ export default function SignUpPage() {
         name,
         email,
         password,
-        callbackURL: "/profile",
+        callbackURL: "/",
       });
 
       if (error) {
@@ -90,7 +90,7 @@ export default function SignUpPage() {
 
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/profile",
+        callbackURL: "/",
         errorCallbackURL: "/signup",
       });
 

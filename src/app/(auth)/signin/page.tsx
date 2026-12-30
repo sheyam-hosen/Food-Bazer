@@ -56,7 +56,7 @@ export default function SignInPage() {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: "/profile",
+        callbackURL: "/",
         errorCallbackURL: "/signin",
       });
 
