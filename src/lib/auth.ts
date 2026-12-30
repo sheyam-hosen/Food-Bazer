@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -9,7 +8,13 @@ if (!uri) {
   throw new Error("DATABASE_URI is missing");
 }
 
-const client = new MongoClient(uri);
+const globalForMongo = globalThis as typeof globalThis & {
+  mongoClient?: MongoClient;
+};
+
+const client = globalForMongo.mongoClient ?? new MongoClient(uri);
+globalForMongo.mongoClient = client;
+
 const db = client.db("bazaer-prich");
 
 export const auth = betterAuth({
